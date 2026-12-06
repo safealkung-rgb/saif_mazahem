@@ -228,34 +228,32 @@
                         }
                     }
                     
-                    // ✅ الحساب الدقيق جداً بناءً على الصورة والتوضيح مالتك
-                    
-                    // 1. زوايا نصف السيت (اليمين)
-                    const right_c = [
+                    // ✅ 1. زوايا نصف السيت (الحالة الأولى: 16، 71، 68، 7)
+                    const half1 = [
                         cards[cardKeys[0]][0], // 16
                         cards[cardKeys[0]][4], // 71
-                        cards[cardKeys[3]][10], // 7
-                        cards[cardKeys[3]][14]  // 68
+                        cards[cardKeys[3]][14], // 68
+                        cards[cardKeys[3]][10]  // 7
                     ];
-                    if (right_c.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت (اليمين) - السيت ${setNum}`, "زوايا_نصف", currentNum);
+                    if (half1.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // 2. زوايا نصف السيت (اليسار)
-                    const left_c = [
+                    // ✅ 2. زوايا نصف السيت (الحالة الثانية: 3، 72، 17، 89)
+                    const half2 = [
                         cards[cardKeys[1]][0], // 3
                         cards[cardKeys[1]][4], // 72
                         cards[cardKeys[5]][10], // 17
                         cards[cardKeys[5]][14]  // 89
                     ];
-                    if (left_c.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت (اليسار) - السيت ${setNum}`, "زوايا_نصف", currentNum);
+                    if (half2.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // 3. زوايا السيت كامل (الزوايا الأربعة الكبرى)
-                    const cs = [
+                    // ✅ 3. زوايا السيت كامل (16، 72، 89، 7)
+                    const full_corners = [
                         cards[cardKeys[0]][0], // 16
                         cards[cardKeys[1]][4], // 72
                         cards[cardKeys[5]][14], // 89
                         cards[cardKeys[3]][10]  // 7
                     ];
-                    if (cs.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
+                    if (full_corners.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
                 }
             }
             renderPrizes();
