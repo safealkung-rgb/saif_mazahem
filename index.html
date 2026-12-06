@@ -1,19 +1,339 @@
-// 🟢 تعديل زوايا نصف السيت (الأرقام الأربعة اللي بزوايا النصف العلوي)
-// حسب شرحك: (16/71/68/7) و (16/72/89/7) و (16/71/73/5)
-const topHalfCorners = [
-    cards[cardKeys[0]][4],  // الزاوية اليمنى العليا للبطاقة 1 (أول رقم)
-    cards[cardKeys[2]][0],  // الزاوية اليسرى العليا للبطاقة 3 (ثالث رقم)
-    cards[cardKeys[0]][14], // الزاوية اليمنى السفلى للبطاقة 1 (رقم 11)
-    cards[cardKeys[2]][10]  // الزاوية اليسرى السفلى للبطاقة 3 (رقم 11)
-];
-if (topHalfCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setId}`, "زوايا_نصف", currentNum);
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مراقب الدمبلة</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+        body { margin: 0; padding: 0; background-color: #0d2c1a; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        .hidden { display: none !important; }
+        .center-screen { width: 100%; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #121212; position: fixed; z-index: 999; }
+        .box { width: 90%; max-width: 400px; background-color: #1e1e1e; padding: 20px; border-radius: 15px; border: 2px solid #333; text-align: center; }
+        .box h2 { color: #00ff00; font-size: 28px; margin-bottom: 10px; }
+        .btn { background-color: #27ae60; color: white; border: none; padding: 15px; font-size: 18px; border-radius: 12px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .btn-yellow { background-color: #f1c40f; color: black; }
+        #settings-screen { background-color: #0d2c1a; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; margin-bottom: 10px; padding: 10px; border-radius: 8px; }
+        .setting-row span { font-size: 16px; font-weight: bold; }
+        .setting-controls { display: flex; align-items: center; gap: 10px; }
+        .setting-controls button { background: #c0392b; color: white; border: none; width: 35px; height: 35px; border-radius: 5px; font-size: 20px; font-weight: bold; cursor: pointer; }
+        .setting-controls button.plus { background: #27ae60; }
+        .setting-controls .val { font-size: 18px; color: #f1c40f; width: 30px; text-align: center; }
+        #game-screen { width: 100%; max-width: 500px; padding: 10px; display: flex; flex-direction: column; align-items: center; }
+        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; margin-top: 10px; }
+        .header h1 { color: #39ff14; font-size: 22px; margin: 0; }
+        .reset-btn { background-color: #c0392b; color: white; border: none; font-size: 20px; width: 45px; height: 45px; border-radius: 15px; cursor: pointer; }
+        .keypad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; margin-bottom: 20px; }
+        .num-btn { background-color: #2c3e50; color: white; border: none; aspect-ratio: 1/1; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.1s; }
+        .num-btn.active { background-color: #f1c40f; color: black; }
+        .prizes-title { width: 100%; text-align: right; color: #39ff14; font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+        #prizes-container { width: 100%; background-color: #1a1a1a; border-radius: 10px; padding: 10px; min-height: 200px; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .prize-item { background-color: black; border: 2px solid #f1c40f; border-radius: 8px; padding: 12px; text-align: center; font-weight: bold; font-size: 15px; }
+        #archive-screen { background-color: #0d2c1a; z-index: 1000; }
+        #archive-container { width: 100%; background-color: #1a1a1a; border-radius: 10px; padding: 10px; height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="license-screen" class="center-screen">
+        <div style="font-size: 80px; margin-bottom: 20px;">🎱</div>
+        <div class="box">
+            <h2>مراقب الدمبلة</h2>
+            <p id="license-status">⏳ جاري التحقق...</p>
+            <button class="btn" id="verify-btn" onclick="checkLicense()">🔍 التحقق الآن</button>
+        </div>
+    </div>
+
+    <div id="settings-screen" class="center-screen hidden">
+        <div class="box" style="max-width: 400px;">
+            <h2>⚙️ إعدادات اللعبة</h2>
+            <div id="settings-list"></div>
+            <button class="btn btn-yellow" onclick="startGame()">ابدأ اللعبة 🎱</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="header">
+            <h1>🎱 مراقب الدمبلة 🎱</h1>
+            <button class="reset-btn" onclick="showArchive()">🔄</button>
+        </div>
+        <div class="keypad" id="keypad"></div>
+        <div class="prizes-title">الجوائز المحققة:</div>
+        <div id="prizes-container"></div>
+    </div>
+
+    <div id="archive-screen" class="center-screen hidden">
+        <div class="box" style="max-width: 450px; height: 80vh; display: flex; flex-direction: column;">
+            <h2>🏆 أرشيف الجوائز 🏆</h2>
+            <div id="archive-container"></div>
+            <button class="btn" onclick="confirmReset()" style="margin-top: 15px;">العودة وتصفير اللعبة 🔙</button>
+        </div>
+    </div>
+
+    <script>
+        const USERS_URL = "https://raw.githubusercontent.com/safealkung-rgb/saif_mazahem/main/users.json";
+
+        // ==========================================
+        // 📊 مكان السيتات
+        // ==========================================
+        const all_sets_data = {
+            "1": {
+                "1": [16, 31, 40, 65, 71, 2, 20, 44, 50, 82, 5, 26, 35, 57, 73],
+                "2": [3, 21, 59, 60, 72, 10, 32, 63, 74, 87, 8, 25, 48, 67, 76],
+                "3": [1, 33, 54, 75, 81, 4, 22, 42, 69, 84, 13, 38, 58, 77, 90],
+                "4": [11, 23, 37, 51, 85, 14, 27, 41, 55, 78, 7, 18, 39, 46, 68],
+                "5": [28, 43, 53, 79, 80, 9, 30, 45, 62, 83, 19, 34, 47, 64, 88],
+                "6": [6, 12, 36, 52, 86, 15, 24, 56, 61, 70, 17, 29, 49, 66, 89]
+            },
+            "2": {
+                "7": [15, 31, 50, 61, 73, 16, 35, 42, 65, 84, 7, 29, 43, 56, 76],
+                "8": [12, 32, 40, 62, 74, 18, 36, 51, 77, 83, 6, 21, 48, 66, 89],
+                "9": [11, 24, 49, 69, 80, 2, 28, 30, 55, 71, 19, 37, 59, 79, 87],
+                "10": [13, 33, 52, 63, 72, 1, 22, 44, 75, 81, 8, 26, 47, 68, 86],
+                "11": [4, 25, 45, 53, 78, 14, 34, 57, 60, 85, 5, 27, 46, 67, 88],
+                "12": [3, 10, 38, 54, 70, 17, 20, 41, 64, 82, 9, 23, 39, 58, 90]
+            }
+            // ⬅️ ضع باقي السيتات هنا
+        };
+
+        // ==========================================
+        // 🧠 كود التسريع
+        // ==========================================
+        const cardMap = {}; 
+        let dataInitialized = false;
+
+        function initData() {
+            for (const [setId, cards] of Object.entries(all_sets_data)) {
+                for (const cardId of Object.keys(cards)) {
+                    const nums = cards[cardId];
+                    nums.forEach(num => {
+                        if (!cardMap[num]) cardMap[num] = [];
+                        cardMap[num].push({ setId, cardId, nums });
+                    });
+                }
+            }
+            dataInitialized = true;
+        }
+
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('dombula_device_id');
+            if (!deviceId) {
+                let match = document.cookie.match(new RegExp('(^| )dombula_device_id=([^;]+)'));
+                if (match) deviceId = match[2];
+            }
+            if (!deviceId) {
+                deviceId = Math.floor(100000000000 + Math.random() * 900000000000).toString();
+            }
+            localStorage.setItem('dombula_device_id', deviceId);
+            document.cookie = "dombula_device_id=" + deviceId + "; path=/; max-age=" + (365*24*60*60) + "; SameSite=Lax";
+            return deviceId;
+        }
+
+        async function checkLicense() {
+            const statusText = document.getElementById('license-status');
+            const verifyBtn = document.getElementById('verify-btn');
+            statusText.innerText = "⏳ جاري التحقق...";
+            statusText.style.color = "#bdc3c7";
+            verifyBtn.classList.add('hidden');
+            const deviceId = getDeviceId();
+
+            try {
+                const response = await fetch(USERS_URL + "?t=" + Date.now());
+                if (!response.ok) throw new Error("الملف غير موجود");
+                const data = await response.json();
+                const user = data.users[deviceId];
+
+                if (!user) {
+                    statusText.innerHTML = `🚫 جهازك غير مسجل<br>كود جهازك: ${deviceId}<br>تواصل مع المالك`;
+                    statusText.style.color = "#e74c3c";
+                    verifyBtn.innerText = "🔄 تحديث"; verifyBtn.classList.remove('hidden'); return;
+                }
+                if (!user.active) {
+                    statusText.innerText = "🚫 اشتراكك موقوف"; statusText.style.color = "#e74c3c";
+                    verifyBtn.classList.remove('hidden'); return;
+                }
+                if (user.expires && new Date() > new Date(user.expires)) {
+                    statusText.innerHTML = `⏰ اشتراكك منتهي<br>تاريخ الانتهاء: ${user.expires}`;
+                    statusText.style.color = "#e74c3c";
+                    verifyBtn.innerText = "🔄 تحديث"; verifyBtn.classList.remove('hidden'); return;
+                }
+
+                statusText.innerText = `✅ مرحباً ${user.name}`;
+                statusText.style.color = "#2ecc71";
+                
+                setTimeout(() => {
+                    document.getElementById('license-screen').classList.add('hidden');
+                    buildSettings();
+                    document.getElementById('settings-screen').classList.remove('hidden');
+                }, 1000);
+
+            } catch (e) {
+                statusText.innerText = "⚠️ فشل الاتصال بالإنترنت"; statusText.style.color = "#e74c3c";
+                verifyBtn.classList.remove('hidden');
+            }
+        }
+
+        let limits = { "متراكم": 1, "خط_أول": 2, "خط_وسط": 2, "خط_أخير": 2, "زوايا_بطاقة": 5, "خط_أفقي": 5, "زوايا_نصف": 1, "زوايا_كامل": 1 };
+        const limitNames = { "متراكم": "متراكم", "خط_أول": "خط أول", "خط_وسط": "خط وسط", "خط_أخير": "خط أخير", "زوايا_بطاقة": "زوايا بطاقة", "خط_أفقي": "خط أفقي", "زوايا_نصف": "زوايا نصف سيت", "زوايا_كامل": "زوايا سيت كامل" };
+
+        function buildSettings() {
+            const list = document.getElementById('settings-list');
+            list.innerHTML = '';
+            for (const [key, name] of Object.entries(limitNames)) {
+                const row = document.createElement('div'); row.className = 'setting-row';
+                row.innerHTML = `
+                    <span>${name}:</span>
+                    <div class="setting-controls">
+                        <button onclick="changeLimit('${key}', -1)">-</button>
+                        <span class="val" id="val-${key}">${limits[key]}</span>
+                        <button class="plus" onclick="changeLimit('${key}', 1)">+</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            }
+        }
+
+        function changeLimit(key, amount) {
+            limits[key] = Math.max(0, limits[key] + amount);
+            document.getElementById(`val-${key}`).innerText = limits[key];
+        }
+
+        let drawnNumbers = new Set();
+        let wonPrizes = []; 
+        let counts = {}; 
+
+        function startGame() {
+            if (!dataInitialized) initData();
+            document.getElementById('settings-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            resetGameLogic();
+        }
+
+        function resetGameLogic() {
+            drawnNumbers.clear(); wonPrizes = [];
+            for (const key in limitNames) counts[key] = 0;
+            document.querySelectorAll('.num-btn').forEach(btn => btn.classList.remove('active'));
+            renderPrizes();
+        }
+
+        const keypad = document.getElementById('keypad');
+        for (let i = 1; i <= 90; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'num-btn'; btn.innerText = i;
+            btn.onclick = () => toggleNumber(i, btn);
+            keypad.appendChild(btn);
+        }
+
+        function toggleNumber(num, btn) {
+            if (drawnNumbers.has(num)) {
+                drawnNumbers.delete(num); btn.classList.remove('active');
+            } else {
+                drawnNumbers.add(num); btn.classList.add('active');
+                checkPrizes(num);
+            }
+        }
+
+        function addPrize(text, type, winNum) {
+            if (!wonPrizes.find(p => p.text === text)) {
+                if (counts[type] < limits[type]) {
+                    wonPrizes.push({ text: text, num: winNum });
+                    counts[type]++;
+                }
+            }
+        }
+
+        function checkPrizes(currentNum) {
+            const affectedCards = cardMap[currentNum] || [];
+            
+            for (const card of affectedCards) {
+                const { setId, nums } = card;
+                
+                if (nums.every(n => drawnNumbers.has(n))) addPrize(`متراكم - السيت ${setId}`, "متراكم", currentNum);
+                if (nums.slice(0, 5).every(n => drawnNumbers.has(n))) addPrize(`خط أول - السيت ${setId}`, "خط_أول", currentNum);
+                if (nums.slice(5, 10).every(n => drawnNumbers.has(n))) addPrize(`خط وسط - السيت ${setId}`, "خط_وسط", currentNum);
+                if (nums.slice(10, 15).every(n => drawnNumbers.has(n))) addPrize(`خط أخير - السيت ${setId}`, "خط_أخير", currentNum);
+                if ([nums[0], nums[4], nums[10], nums[14]].every(n => drawnNumbers.has(n))) addPrize(`زوايا البطاقة - السيت ${setId}`, "زوايا_بطاقة", currentNum);
+            }
+
+            const affectedSets = new Set(affectedCards.map(c => c.setId));
+            
+            for (const setId of affectedSets) {
+                const cards = all_sets_data[setId];
+                const cardKeys = Object.keys(cards);
+                
+                if (cardKeys.length === 6) {
+                    const pairs = [[0, 3], [1, 4], [2, 5]];
+                    for (const [top, bot] of pairs) {
+                        for (let r = 0; r < 3; r++) {
+                            const rName = ["أول", "وسط", "أخير"][r];
+                            const topRow = cards[cardKeys[top]].slice(r*5, r*5+5);
+                            const botRow = cards[cardKeys[bot]].slice(r*5, r*5+5);
+                            if ([...topRow, ...botRow].every(n => drawnNumbers.has(n))) addPrize(`خط أفقي ${rName} - السيت ${setId}`, "خط_أفقي", currentNum);
+                        }
+                    }
                     
-// 🟢 تعديل زوايا السيت كامل
-// حسب شرحك بالصورة، هي نفس أرقام النصف العلوي
-const fullSetCorners = [
-    cards[cardKeys[0]][4],  // الزاوية اليمنى العليا للبطاقة 1
-    cards[cardKeys[2]][0],  // الزاوية اليسرى العليا للبطاقة 3
-    cards[cardKeys[0]][14], // الزاوية اليمنى السفلى للبطاقة 1
-    cards[cardKeys[2]][10]  // الزاوية اليسرى السفلى للبطاقة 3
-];
-if (fullSetCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setId}`, "زوايا_كامل", currentNum);
+                    // ==========================================
+                    // 🟢 زوايا نصف السيت (حسب شرحك: 16/72/89/7)
+                    // ==========================================
+                    const halfSetCorners = [
+                        cards[cardKeys[0]][4],  // الزاوية العلوية اليمنى للبطاقة 1
+                        cards[cardKeys[2]][0],  // الزاوية العلوية اليسرى للبطاقة 3
+                        cards[cardKeys[3]][14], // الزاوية السفلية اليمنى للبطاقة 4
+                        cards[cardKeys[5]][10]  // الزاوية السفلية اليسرى للبطاقة 6
+                    ];
+                    if (halfSetCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setId}`, "زوايا_نصف", currentNum);
+                    
+                    // ==========================================
+                    // 🟢 زوايا السيت كامل (حسب شرحك: 16/71/68/7)
+                    // ==========================================
+                    const fullSetCorners = [
+                        cards[cardKeys[0]][0],  // الزاوية العلوية اليسرى للبطاقة 1
+                        cards[cardKeys[2]][4],  // الزاوية العلوية اليمنى للبطاقة 3
+                        cards[cardKeys[3]][10], // الزاوية السفلية اليسرى للبطاقة 4
+                        cards[cardKeys[5]][14]  // الزاوية السفلية اليمنى للبطاقة 6
+                    ];
+                    if (fullSetCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setId}`, "زوايا_كامل", currentNum);
+                }
+            }
+            renderPrizes();
+        }
+
+        function renderPrizes() {
+            const container = document.getElementById('prizes-container');
+            container.innerHTML = '';
+            wonPrizes.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'prize-item';
+                div.innerText = `${p.text} (بالرقم ${p.num})`;
+                container.appendChild(div);
+            });
+        }
+
+        function showArchive() {
+            if (wonPrizes.length === 0) {
+                if(confirm("لم تحقق أي جوائز بعد. هل تريد تصفير الأرقام؟")) resetGameLogic();
+                return;
+            }
+            
+            const archiveContainer = document.getElementById('archive-container');
+            archiveContainer.innerHTML = '';
+            wonPrizes.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'prize-item';
+                div.innerText = `${p.text} (بالرقم ${p.num})`;
+                archiveContainer.appendChild(div);
+            });
+
+            document.getElementById('archive-screen').classList.remove('hidden');
+        }
+
+        function confirmReset() {
+            document.getElementById('archive-screen').classList.add('hidden');
+            resetGameLogic();
+        }
+
+    </script>
+</body>
+</html>
