@@ -225,12 +225,12 @@
                         }
                     }
 // ✅ إصلاح زوايا نصف السيت (العلوي)
-const tc = [cards[cardKeys[0]][0], cards[cardKeys[2]][4], cards[cardKeys[0]][10], cards[cardKeys[2]][14]];
+                    const tc = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[0]][14], cards[cardKeys[2]][10]];
                     if (tc.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت العلوي - السيت ${setNum}`, "زوايا_نصف", currentNum);
                     
                     // ✅ إصلاح زوايا السيت كامل
-const cs = [cards[cardKeys[0]][0], cards[cardKeys[2]][4], cards[cardKeys[3]][10], cards[cardKeys[5]][14]];
-                    if (cs.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);                }
+                    const cs = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[3]][14], cards[cardKeys[5]][10]];
+                    if (cs.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
             }
             renderPrizes();
         }
