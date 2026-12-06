@@ -133,7 +133,6 @@
             }
         }
 
-        // ✅ غيرت الحد الافتراضي إلى 10 عشان يشتغل على كل السيتات
         let limits = { "متراكم": 10, "خط_أول": 10, "خط_وسط": 10, "خط_أخير": 10, "زوايا_بطاقة": 10, "خط_أفقي": 10, "زوايا_نصف": 10, "زوايا_كامل": 10 };
         const limitNames = { "متراكم": "متراكم", "خط_أول": "خط أول", "خط_وسط": "خط وسط", "خط_أخير": "خط أخير", "زوايا_بطاقة": "زوايا بطاقة", "خط_أفقي": "خط أفقي", "زوايا_نصف": "زوايا نصف سيت", "زوايا_كامل": "زوايا سيت كامل" };
 
@@ -204,7 +203,7 @@
 
         function checkPrizes(currentNum) {
             for (const [setNum, cards] of Object.entries(all_sets_data)) {
-                const cardKeys = Object.keys(cards);
+                const cardKeys = Object.keys(cards); // 0:TopLeft, 1:MidLeft, 2:BotLeft, 3:TopRight, 4:MidRight, 5:BotRight
                 
                 for (const cardNum of cardKeys) {
                     const nums = cards[cardNum];
@@ -228,28 +227,30 @@
                         }
                     }
                     
-                    // ✅ تم تطبيق منطق الصورة على كل السيتات من 1 إلى 150
+                    // ✅ 1. زوايا نصف السيت (الحالة الأولى: 16، 71، 68، 7) - البطاقات العلوية
                     const half1 = [
-                        cards[cardKeys[0]][0],
-                        cards[cardKeys[0]][4],
-                        cards[cardKeys[3]][14],
-                        cards[cardKeys[3]][10]
+                        cards[cardKeys[0]][0], // Top Left Card, Top Left
+                        cards[cardKeys[0]][4], // Top Left Card, Top Right
+                        cards[cardKeys[3]][14], // Top Right Card, Bottom Right
+                        cards[cardKeys[3]][10]  // Top Right Card, Bottom Left
                     ];
                     if (half1.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
+                    // ✅ 2. زوايا نصف السيت (الحالة الثانية: 3، 72، 17، 89) - البطاقات الوسط والزاوية
                     const half2 = [
-                        cards[cardKeys[1]][0],
-                        cards[cardKeys[1]][4],
-                        cards[cardKeys[5]][10],
-                        cards[cardKeys[5]][14]
+                        cards[cardKeys[1]][0], // Mid Left Card, Top Left
+                        cards[cardKeys[1]][4], // Mid Left Card, Top Right
+                        cards[cardKeys[5]][10], // Bottom Right Card, Bottom Left
+                        cards[cardKeys[5]][14]  // Bottom Right Card, Bottom Right
                     ];
                     if (half2.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
+                    // ✅ 3. زوايا السيت كامل (16، 81، 17، 70) - الزوايا الخارجية للسيت كامل
                     const full_corners = [
-                        cards[cardKeys[0]][0],
-                        cards[cardKeys[1]][4],
-                        cards[cardKeys[5]][14],
-                        cards[cardKeys[3]][10]
+                        cards[cardKeys[0]][0],  // Top Left Card, Top Left (15)
+                        cards[cardKeys[3]][4],  // Top Right Card, Top Right (81)
+                        cards[cardKeys[2]][10], // Bottom Left Card, Bottom Left (17)
+                        cards[cardKeys[5]][14]  // Bottom Right Card, Bottom Right (70)
                     ];
                     if (full_corners.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
                 }
