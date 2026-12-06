@@ -224,13 +224,13 @@
                             if ([...topRow, ...botRow].every(n => drawnNumbers.has(n))) addPrize(`خط أفقي ${rName} - السيت ${setNum}`, "خط_أفقي", currentNum);
                         }
                     }
-// ✅ إصلاح زوايا نصف السيت (العلوي) - زوايا البطاقات اليمنى واليسرى
+                    
                     const tc = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[0]][14], cards[cardKeys[2]][10]];
                     if (tc.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت العلوي - السيت ${setNum}`, "زوايا_نصف", currentNum);
                     
-                    // ✅ إصلاح زوايا السيت كامل - الزوايا الخارجية الحقيقية
                     const cs = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[3]][14], cards[cardKeys[5]][10]];
                     if (cs.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
+                }
             }
             renderPrizes();
         }
@@ -270,9 +270,9 @@
         }
 
         // ==========================================
-        // 📊 قاعدة البيانات: السيتات من 1 إلى 90
+        // 📊 مكان السيتات (هنا تضيف السيتات الإضافية)
         // ==========================================
-const all_sets_data = {
+        const all_sets_data = {
     "1": {
         "1": [16, 31, 40, 65, 71, 2, 20, 44, 50, 82, 5, 26, 35, 57, 73],
         "2": [3, 21, 59, 60, 72, 10, 32, 63, 74, 87, 8, 25, 48, 67, 76],
@@ -1472,8 +1472,8 @@ const all_sets_data = {
         "898": [14, 25, 42, 64, 71, 7, 18, 33, 65, 80, 9, 19, 38, 52, 76],
         "899": [11, 23, 43, 60, 83, 17, 34, 51, 70, 88, 6, 27, 49, 59, 75],
         "900": [4, 21, 37, 53, 72, 10, 26, 57, 74, 89, 29, 39, 47, 58, 66]
-    }
-};
+            }
+        };
 
         window.onload = () => checkLicense();
     </script>
