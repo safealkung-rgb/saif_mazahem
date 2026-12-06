@@ -224,11 +224,11 @@
                             if ([...topRow, ...botRow].every(n => drawnNumbers.has(n))) addPrize(`خط أفقي ${rName} - السيت ${setNum}`, "خط_أفقي", currentNum);
                         }
                     }
-// ✅ إصلاح زوايا نصف السيت (العلوي)
+// ✅ إصلاح زوايا نصف السيت (العلوي) - زوايا البطاقات اليمنى واليسرى
                     const tc = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[0]][14], cards[cardKeys[2]][10]];
                     if (tc.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت العلوي - السيت ${setNum}`, "زوايا_نصف", currentNum);
                     
-                    // ✅ إصلاح زوايا السيت كامل
+                    // ✅ إصلاح زوايا السيت كامل - الزوايا الخارجية الحقيقية
                     const cs = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[3]][14], cards[cardKeys[5]][10]];
                     if (cs.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
             }
