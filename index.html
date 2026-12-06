@@ -225,10 +225,18 @@
                         }
                     }
                     
-                    const tc = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[0]][14], cards[cardKeys[2]][10]];
+                    // ✅ الحساب الجديد والدقيق لزوايا النصف العلوي والسيت الكامل بناءً على الصورة
+                    // البطاقة 1 (فوق يمين) = cardKeys[0]
+                    // البطاقة 2 (فوق يسار) = cardKeys[2]
+                    // البطاقة 3 (تحت يمين) = cardKeys[3]
+                    // البطاقة 4 (تحت يسار) = cardKeys[5]
+
+                    // زوايا نصف السيت (العلوي) - الزاوية اليسرى العليا واليمنى العليا والسفلى
+                    const tc = [cards[cardKeys[2]][0], cards[cardKeys[0]][4], cards[cardKeys[2]][10], cards[cardKeys[0]][14]];
                     if (tc.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت العلوي - السيت ${setNum}`, "زوايا_نصف", currentNum);
                     
-                    const cs = [cards[cardKeys[0]][4], cards[cardKeys[2]][0], cards[cardKeys[3]][14], cards[cardKeys[5]][10]];
+                    // زوايا السيت كامل - الزوايا الأربعة الكبرى
+                    const cs = [cards[cardKeys[2]][0], cards[cardKeys[0]][4], cards[cardKeys[5]][10], cards[cardKeys[3]][14]];
                     if (cs.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
                 }
             }
@@ -270,7 +278,7 @@
         }
 
         // ==========================================
-        // 📊 مكان السيتات (هنا تضيف السيتات الإضافية)
+        // 📊 مكان السيتات (السيت الأول والثاني كتجربة)
         // ==========================================
         const all_sets_data = {
     "1": {
