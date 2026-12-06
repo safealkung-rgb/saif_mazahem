@@ -193,9 +193,7 @@
         }
 
         function addPrize(text, type, winNum) {
-            // فحص سريع للحد الأقصى
             if (counts[type] >= limits[type]) return;
-            // منع التكرار
             for (let i = 0; i < wonPrizes.length; i++) {
                 if (wonPrizes[i].text === text) return;
             }
@@ -266,22 +264,24 @@
                         }
                     }
                     
-                    // زوايا نصف السيت (علوي)
-                    const c0 = cards[cardKeys[0]];
-                    const c3 = cards[cardKeys[3]];
+                    const c0 = cards[cardKeys[0]]; // فوق يسار
+                    const c1 = cards[cardKeys[1]]; // وسط يسار
+                    const c2 = cards[cardKeys[2]]; // تحت يسار
+                    const c3 = cards[cardKeys[3]]; // فوق يمين
+                    const c4 = cards[cardKeys[4]]; // وسط يمين
+                    const c5 = cards[cardKeys[5]]; // تحت يمين
+
+                    // زوايا نصف السيت (علوي) - البطاقات العلوية (فوق يسار + فوق يمين)
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c0[4]) && 
-                        drawnNumbers.has(c3[14]) && drawnNumbers.has(c3[10])) 
+                        drawnNumbers.has(c3[10]) && drawnNumbers.has(c3[14])) 
                         addPrize(`زوايا نصف السيت (علوي) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // زوايا نصف السيت (سفلي)
-                    const c1 = cards[cardKeys[1]];
-                    const c5 = cards[cardKeys[5]];
-                    if (drawnNumbers.has(c1[0]) && drawnNumbers.has(c1[4]) && 
+                    // زوايا نصف السيت (سفلي) - البطاقات السفلية (تحت يسار + تحت يمين)
+                    if (drawnNumbers.has(c2[0]) && drawnNumbers.has(c2[4]) && 
                         drawnNumbers.has(c5[10]) && drawnNumbers.has(c5[14])) 
                         addPrize(`زوايا نصف السيت (سفلي) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // زوايا السيت كامل
-                    const c2 = cards[cardKeys[2]];
+                    // زوايا السيت كامل - الزوايا الخارجية للسيت بالكامل
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c3[4]) && 
                         drawnNumbers.has(c2[10]) && drawnNumbers.has(c5[14])) 
                         addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
