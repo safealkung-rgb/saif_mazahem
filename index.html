@@ -76,7 +76,7 @@
         const USERS_URL = "https://raw.githubusercontent.com/safealkung-rgb/saif_mazahem/main/users.json";
 
         // ==========================================
-        // 📊 مكان السيتات (هنا تضيف السيتات الـ 150)
+        // 📊 مكان السيتات
         // ==========================================
         const all_sets_data = {
             "1": {
@@ -99,7 +99,7 @@
         };
 
         // ==========================================
-        // 🧠 كود التسريع (لا تلمس هذا الجزء)
+        // 🧠 كود التسريع
         // ==========================================
         const cardMap = {}; 
         let dataInitialized = false;
@@ -244,25 +244,26 @@
             }
         }
 
-        // دالة الفحص
+        // دالة الفحص المحدثة
         function checkPrizes(currentNum) {
             const affectedCards = cardMap[currentNum] || [];
             
             for (const card of affectedCards) {
                 const { setId, nums } = card;
                 
-                // 1. متراكم (نفس الأصلي)
+                // 1. متراكم (15 رقم)
                 if (nums.every(n => drawnNumbers.has(n))) addPrize(`متراكم - السيت ${setId}`, "متراكم", currentNum);
                 
-                // 2. الخطوط (نفس الأصلي)
+                // 2. الخطوط
                 if (nums.slice(0, 5).every(n => drawnNumbers.has(n))) addPrize(`خط أول - السيت ${setId}`, "خط_أول", currentNum);
                 if (nums.slice(5, 10).every(n => drawnNumbers.has(n))) addPrize(`خط وسط - السيت ${setId}`, "خط_وسط", currentNum);
                 if (nums.slice(10, 15).every(n => drawnNumbers.has(n))) addPrize(`خط أخير - السيت ${setId}`, "خط_أخير", currentNum);
 
-                // 3. زوايا البطاقة (نفس الأصلي)
+                // 3. زوايا البطاقة (0، 4، 10، 14)
                 if ([nums[0], nums[4], nums[10], nums[14]].every(n => drawnNumbers.has(n))) addPrize(`زوايا البطاقة - السيت ${setId}`, "زوايا_بطاقة", currentNum);
             }
 
+            // 4. فحص السيتات (الخط الأفقي، زوايا النصف، زوايا الكامل)
             const affectedSets = new Set(affectedCards.map(c => c.setId));
             
             for (const setId of affectedSets) {
@@ -270,7 +271,7 @@
                 const cardKeys = Object.keys(cards);
                 
                 if (cardKeys.length === 6) {
-                    // 4. الخط الأفقي (نفس الأصلي)
+                    // الخط الأفقي بين البطاقات المتقابلة
                     const pairs = [[0, 3], [1, 4], [2, 5]];
                     for (const [top, bot] of pairs) {
                         for (let r = 0; r < 3; r++) {
@@ -281,25 +282,23 @@
                         }
                     }
                     
-                    // ==========================================
-                    // 5. زوايا نصف السيت (تم تعديلها حسب الصورة)
-                    // ==========================================
-                    const halfSetCorners = [
-                        cards[cardKeys[0]][4],  // الزاوية العلوية اليمنى للبطاقة 1
-                        cards[cardKeys[2]][0],  // الزاوية العلوية اليسرى للبطاقة 3
-                        cards[cardKeys[3]][14], // الزاوية السفلية اليمنى للبطاقة 4
-                        cards[cardKeys[5]][10]  // الزاوية السفلية اليسرى للبطاقة 6
+                    // 🟢 تعديل زوايا نصف السيت (البطاقات الثلاث العلوية: 0، 1، 2)
+                    // الزوايا الخارجية للنصف العلوي فقط
+                    const topHalfCorners = [
+                        cards[cardKeys[0]][4],  // الزاوية اليمنى العلوية للبطاقة 1
+                        cards[cardKeys[2]][0],  // الزاوية اليسرى العلوية للبطاقة 3
+                        cards[cardKeys[0]][14], // الزاوية اليمنى السفلية للبطاقة 1
+                        cards[cardKeys[2]][10]  // الزاوية اليسرى السفلية للبطاقة 3
                     ];
-                    if (halfSetCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setId}`, "زوايا_نصف", currentNum);
+                    if (topHalfCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا نصف السيت - السيت ${setId}`, "زوايا_نصف", currentNum);
                     
-                    // ==========================================
-                    // 6. زوايا السيت كامل (تم تعديلها حسب الصورة)
-                    // ==========================================
+                    // 🟢 تعديل زوايا السيت كامل
+                    // الزوايا الخارجية للنصف العلوي + النصف السفلي
                     const fullSetCorners = [
-                        cards[cardKeys[0]][4],  // الزاوية العلوية اليمنى للبطاقة 1
-                        cards[cardKeys[2]][0],  // الزاوية العلوية اليسرى للبطاقة 3
-                        cards[cardKeys[3]][14], // الزاوية السفلية اليمنى للبطاقة 4
-                        cards[cardKeys[5]][10]  // الزاوية السفلية اليسرى للبطاقة 6
+                        cards[cardKeys[0]][4],  // الزاوية اليمنى العلوية للبطاقة 1
+                        cards[cardKeys[2]][0],  // الزاوية اليسرى العلوية للبطاقة 3
+                        cards[cardKeys[3]][14], // الزاوية اليمنى السفلية للبطاقة 4
+                        cards[cardKeys[5]][10]  // الزاوية اليسرى السفلية للبطاقة 6
                     ];
                     if (fullSetCorners.every(n => drawnNumbers.has(n))) addPrize(`زوايا السيت كامل - السيت ${setId}`, "زوايا_كامل", currentNum);
                 }
