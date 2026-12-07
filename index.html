@@ -220,7 +220,6 @@
                     if (allDrawn) 
                         addPrize(`متراكم - السيت ${setNum} (بطاقة ${cardLabel})`, "متراكم", currentNum);
                     
-                    // زوايا البطاقة
                     if (drawnNumbers.has(nums[0]) && drawnNumbers.has(nums[4]) && 
                         drawnNumbers.has(nums[10]) && drawnNumbers.has(nums[14])) 
                         addPrize(`زوايا البطاقة - السيت ${setNum} (بطاقة ${cardLabel})`, "زوايا_بطاقة", currentNum);
@@ -267,20 +266,17 @@
                     const c4 = cards[cardKeys[4]]; // البطاقة 5
                     const c5 = cards[cardKeys[5]]; // البطاقة 6
 
-                    // ✅ 1. زوايا نصف السيت (العلوي) - المربع البنفسجي
-                    // 16 (c0[0]) + 71 (c0[4]) + 68 (c3[14]) + 7 (c3[10])
+                    // ✅ 1. زوايا نصف السيت (العلوي) - c0[0] + c0[4] + c3[14] + c3[10]
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c0[4]) && 
                         drawnNumbers.has(c3[14]) && drawnNumbers.has(c3[10])) 
                         addPrize(`زوايا نصف السيت (علوي) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // ✅ 2. زوايا نصف السيت (السفلي) - المربع الأخضر
-                    // 3 (c1[0]) + 72 (c1[4]) + 17 (c5[10]) + 89 (c5[14])
+                    // ✅ 2. زوايا نصف السيت (السفلي) - c1[0] + c1[4] + c5[10] + c5[14]
                     if (drawnNumbers.has(c1[0]) && drawnNumbers.has(c1[4]) && 
                         drawnNumbers.has(c5[10]) && drawnNumbers.has(c5[14])) 
                         addPrize(`زوايا نصف السيت (سفلي) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // ✅ 3. زوايا السيت كامل - المربع الأحمر
-                    // 16 (c0[0]) + 72 (c1[4]) + 89 (c5[14]) + 7 (c3[10])
+                    // ✅ 3. زوايا السيت كامل - c0[0] + c1[4] + c5[14] + c3[10]
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c1[4]) && 
                         drawnNumbers.has(c5[14]) && drawnNumbers.has(c3[10])) 
                         addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
