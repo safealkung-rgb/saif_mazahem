@@ -239,22 +239,26 @@
 
                 // ===== جوائز السيت الكامل =====
                 if (isFullSet) {
-                    // خط أفقي
-                    const pairs = [[0, 1], [2, 3], [4, 5]];
-                    for (let p = 0; p < pairs.length; p++) {
-                        const left = pairs[p][0], right = pairs[p][1];
+                    // الخط الأفقي (10 أرقام) - بين بطاقتين متقابلتين
+                    // أزواج البطاقات: (1 مع 4) و (2 مع 5) و (3 مع 6)
+                    const hPairs = [[0, 3], [1, 4], [2, 5]];
+                    
+                    for (let p = 0; p < hPairs.length; p++) {
+                        const leftCard = cards[cardKeys[hPairs[p][0]]];
+                        const rightCard = cards[cardKeys[hPairs[p][1]]];
+                        
                         for (let r = 0; r < 3; r++) {
                             const rName = ["أول", "وسط", "أخير"][r];
-                            const leftCard = cards[cardKeys[left]];
-                            const rightCard = cards[cardKeys[right]];
-                            let allLeft = true, allRight = true;
+                            let leftAll = true, rightAll = true;
+                            
                             for (let i = 0; i < 5; i++) {
-                                if (!drawnNumbers.has(leftCard[r*5 + i])) { allLeft = false; break; }
+                                if (!drawnNumbers.has(leftCard[r*5 + i])) { leftAll = false; break; }
                             }
                             for (let i = 0; i < 5; i++) {
-                                if (!drawnNumbers.has(rightCard[r*5 + i])) { allRight = false; break; }
+                                if (!drawnNumbers.has(rightCard[r*5 + i])) { rightAll = false; break; }
                             }
-                            if (allLeft && allRight) 
+                            
+                            if (leftAll && rightAll) 
                                 addPrize(`خط أفقي ${rName} - السيت ${setNum}`, "خط_أفقي", currentNum);
                         }
                     }
@@ -267,19 +271,16 @@
                     const c5 = cards[cardKeys[5]]; // البطاقة 6
 
                     // ✅ 1. زوايا نصف السيت (اليمين - أول 3 بطاقات)
-                    // أول رقم من البطاقة 1 + خامس رقم من البطاقة 1 + خامس عشر رقم من البطاقة 3 + حادي عشر رقم من البطاقة 3
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c0[4]) && 
                         drawnNumbers.has(c2[14]) && drawnNumbers.has(c2[10])) 
                         addPrize(`زوايا نصف السيت (يمين) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
                     // ✅ 2. زوايا نصف السيت (اليسار - آخر 3 بطاقات)
-                    // أول رقم من البطاقة 4 + خامس رقم من البطاقة 4 + خامس عشر رقم من البطاقة 6 + حادي عشر رقم من البطاقة 6
                     if (drawnNumbers.has(c3[0]) && drawnNumbers.has(c3[4]) && 
                         drawnNumbers.has(c5[14]) && drawnNumbers.has(c5[10])) 
                         addPrize(`زوايا نصف السيت (يسار) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
                     // ✅ 3. زوايا السيت كامل (الزوايا الخارجية للسيت)
-                    // أول رقم من البطاقة 1 + خامس رقم من البطاقة 4 + خامس عشر رقم من البطاقة 6 + حادي عشر رقم من البطاقة 3
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c3[4]) && 
                         drawnNumbers.has(c5[14]) && drawnNumbers.has(c2[10])) 
                         addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
