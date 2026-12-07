@@ -259,26 +259,29 @@
                         }
                     }
                     
-                    const c0 = cards[cardKeys[0]]; // 439 (فوق يسار)
-                    const c1 = cards[cardKeys[1]]; // 442 (فوق يمين)
-                    const c2 = cards[cardKeys[2]]; // 440 (وسط يسار)
-                    const c3 = cards[cardKeys[3]]; // 443 (وسط يمين)
-                    const c4 = cards[cardKeys[4]]; // 441 (تحت يسار)
-                    const c5 = cards[cardKeys[5]]; // 444 (تحت يمين)
+                    const c0 = cards[cardKeys[0]]; // البطاقة 1
+                    const c1 = cards[cardKeys[1]]; // البطاقة 2
+                    const c2 = cards[cardKeys[2]]; // البطاقة 3
+                    const c3 = cards[cardKeys[3]]; // البطاقة 4
+                    const c4 = cards[cardKeys[4]]; // البطاقة 5
+                    const c5 = cards[cardKeys[5]]; // البطاقة 6
 
-                    // ✅ 1. زوايا نصف السيت (العلوي) - 16 (c0[0]) + 71 (c0[4]) + 89 (c4[14]) + 17 (c4[10])
+                    // ✅ 1. زوايا نصف السيت (اليمين - أول 3 بطاقات)
+                    // أول رقم من البطاقة 1 + خامس رقم من البطاقة 1 + خامس عشر رقم من البطاقة 3 + حادي عشر رقم من البطاقة 3
                     if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c0[4]) && 
-                        drawnNumbers.has(c4[14]) && drawnNumbers.has(c4[10])) 
-                        addPrize(`زوايا نصف السيت (علوي) - السيت ${setNum}`, "زوايا_نصف", currentNum);
+                        drawnNumbers.has(c2[14]) && drawnNumbers.has(c2[10])) 
+                        addPrize(`زوايا نصف السيت (يمين) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // ✅ 2. زوايا نصف السيت (السفلي) - 10 (c1[0]) + 82 (c1[4]) + 88 (c5[14]) + 6 (c5[10])
-                    if (drawnNumbers.has(c1[0]) && drawnNumbers.has(c1[4]) && 
+                    // ✅ 2. زوايا نصف السيت (اليسار - آخر 3 بطاقات)
+                    // أول رقم من البطاقة 4 + خامس رقم من البطاقة 4 + خامس عشر رقم من البطاقة 6 + حادي عشر رقم من البطاقة 6
+                    if (drawnNumbers.has(c3[0]) && drawnNumbers.has(c3[4]) && 
                         drawnNumbers.has(c5[14]) && drawnNumbers.has(c5[10])) 
-                        addPrize(`زوايا نصف السيت (سفلي) - السيت ${setNum}`, "زوايا_نصف", currentNum);
+                        addPrize(`زوايا نصف السيت (يسار) - السيت ${setNum}`, "زوايا_نصف", currentNum);
 
-                    // ✅ 3. زوايا السيت كامل - 1 (c0[0]) + 82 (c1[4]) + 88 (c5[14]) + 17 (c4[10])
-                    if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c1[4]) && 
-                        drawnNumbers.has(c5[14]) && drawnNumbers.has(c4[10])) 
+                    // ✅ 3. زوايا السيت كامل (الزوايا الخارجية للسيت)
+                    // أول رقم من البطاقة 1 + خامس رقم من البطاقة 4 + خامس عشر رقم من البطاقة 6 + حادي عشر رقم من البطاقة 3
+                    if (drawnNumbers.has(c0[0]) && drawnNumbers.has(c3[4]) && 
+                        drawnNumbers.has(c5[14]) && drawnNumbers.has(c2[10])) 
                         addPrize(`زوايا السيت كامل - السيت ${setNum}`, "زوايا_كامل", currentNum);
                 }
             }
